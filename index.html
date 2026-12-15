@@ -1418,10 +1418,10 @@
                 </svg>
               </span>
               <div>
-                <div>Outros <span style="font-size:11px;background:var(--orange-soft);color:var(--orange);padding:2px 7px;border-radius:6px;margin-left:4px;">+ Lançar</span></div>
-                    <small id="subOutrosHome" style="display:block;font-size:11.5px;font-weight:600;color:var(--gray-label);">Toque para lançar</small>
-
+                <div id="titleOutrosHome" style="font-size:16px;font-weight:700;color:var(--navy);">Outros <span style="font-size:11px;background:var(--orange-soft);color:var(--orange);padding:2px 7px;border-radius:6px;margin-left:4px;">+ Lançar</span></div>
+                <div id="subOutrosHome" style="font-size:12px;font-weight:600;color:var(--gray-label);margin-top:2px;">Toque para lançar</div>
               </div>
+              
             </div>
             <div class="value money money-green maskable" id="valOutrosHome">R$ 0,00</div>
           </div>
@@ -2221,17 +2221,32 @@
       bindInputEntrada("inpSal5", "sal5");
       bindInputEntrada("inpHoraExtra", "horaExtra");
       const outrosEl = document.getElementById("valOutrosHome");
+      const titleOutrosEl = document.getElementById("titleOutrosHome");
       const subOutrosEl = document.getElementById("subOutrosHome");
       if (outrosEl) {
         const entAtual = getEntradasMes(state.currentYear, state.currentMonth);
         outrosEl.textContent = formatBRL(entAtual.outros || 0);
-        if (subOutrosEl) {
+        if (subOutrosEl && titleOutrosEl) {
           const entradasMes = (q.gastos || []).filter((g) => g.tipo === "entrada");
           if (entradasMes.length > 0) {
+            titleOutrosEl.innerHTML = 'Outros <span style="font-size:10.5px;background:var(--bg);color:var(--gray-label);padding:2px 6px;border-radius:6px;margin-left:4px;">Editar / +</span>';
+            titleOutrosEl.style.fontSize = "12px";
+            titleOutrosEl.style.fontWeight = "600";
+            titleOutrosEl.style.color = "var(--gray-label)";
+
             subOutrosEl.textContent = entradasMes.map((g) => `${g.emoji || "💰"} ${g.desc || g.cat}`).join(" + ");
+            subOutrosEl.style.fontSize = "17px";
+            subOutrosEl.style.fontWeight = "800";
             subOutrosEl.style.color = "var(--green)";
           } else {
+            titleOutrosEl.innerHTML = 'Outros <span style="font-size:11px;background:var(--orange-soft);color:var(--orange);padding:2px 7px;border-radius:6px;margin-left:4px;">+ Lançar</span>';
+            titleOutrosEl.style.fontSize = "16px";
+            titleOutrosEl.style.fontWeight = "700";
+            titleOutrosEl.style.color = "var(--navy)";
+
             subOutrosEl.textContent = "Toque para lançar";
+            subOutrosEl.style.fontSize = "12px";
+            subOutrosEl.style.fontWeight = "600";
             subOutrosEl.style.color = "var(--gray-label)";
           }
         }
@@ -3048,41 +3063,64 @@
     /* =====================================================================
        ➕ LANÇAR EXTRA
        ===================================================================== */
-    function abrirLancarOutros() {
-      let origemSel = "Férias";
-      let emojiSel = "🏖️";
+  function abrirLancarOutros() {
+      const q = getQuinzena(state.currentYear, state.currentMonth, 1);
+      const ent = getEntradasMes(state.currentYear, state.currentMonth);
+      const entradasMes = (q.gastos || []).filter((g) => g.tipo === "entrada");
+      const ultimo = entradasMes.length > 0 ? entradasMes[entradasMes.length - 1] : null;
+
+      let modoEdicao = !!ultimo;
+      let origemSel = ultimo ? ultimo.cat : "Férias";
+      let emojiSel = ultimo ? (ultimo.emoji || "🏖️") : "🏖️";
+      const obsInicial = ultimo && ultimo.desc && ultimo.desc.includes(" · ")
+        ? ultimo.desc.split(" · ").slice(1).join(" · ")
+        : "";
 
       openModal({
-        title: "Receber Extra (Outros)",
-        sub: "Escolha de onde veio esse dinheiro:",
+        title: ultimo ? "Gerenciar Entrada (Outros)" : "Receber Extra (Outros)",
+        sub: ultimo ? "Corrija o lançamento ou some um novo valor:" : "Escolha de onde veio esse dinheiro:",
         bodyHTML: `
+          ${ultimo ? `
+          <div style="display:flex;gap:6px;background:var(--bg);padding:5px;border-radius:12px;margin-bottom:14px;">
+            <button type="button" id="modoOutrosEditar" style="flex:1;padding:9px 6px;border-radius:9px;font-size:12.5px;font-weight:700;background:#fff;color:var(--navy);box-shadow:var(--shadow);">
+              ✏️ Corrigir Atual
+            </button>
+            <button type="button" id="modoOutrosNovo" style="flex:1;padding:9px 6px;border-radius:9px;font-size:12.5px;font-weight:700;background:transparent;color:var(--gray-label);">
+              ➕ Somar Novo
+            </button>
+          </div>` : ""}
+
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;" id="outrosOpcoesGrid">
-            <button type="button" class="cat-btn active" data-orig="Férias" data-emo="🏖️" style="padding:12px 6px;">
+            <button type="button" class="cat-btn ${origemSel === "Férias" ? "active" : ""}" data-orig="Férias" data-emo="🏖️" style="padding:12px 6px;">
               <span style="font-size:24px;">🏖️</span>
               <span class="cat-name">Férias</span>
             </button>
-            <button type="button" class="cat-btn" data-orig="13º Salário" data-emo="🎄" style="padding:12px 6px;">
+            <button type="button" class="cat-btn ${origemSel === "13º Salário" ? "active" : ""}" data-orig="13º Salário" data-emo="🎄" style="padding:12px 6px;">
               <span style="font-size:24px;">🎄</span>
               <span class="cat-name">13º Salário</span>
             </button>
-            <button type="button" class="cat-btn" data-orig="Bônus" data-emo="🎁" style="padding:12px 6px;">
+            <button type="button" class="cat-btn ${origemSel === "Bônus" ? "active" : ""}" data-orig="Bônus" data-emo="🎁" style="padding:12px 6px;">
               <span style="font-size:24px;">🎁</span>
               <span class="cat-name">Bônus</span>
             </button>
-            <button type="button" class="cat-btn" data-orig="Outro valor" data-emo="💰" style="padding:12px 6px;">
+            <button type="button" class="cat-btn ${origemSel === "Outro valor" ? "active" : ""}" data-orig="Outro valor" data-emo="💰" style="padding:12px 6px;">
               <span style="font-size:24px;">💰</span>
               <span class="cat-name">Outro valor</span>
             </button>
           </div>
           <div class="modal-input-wrap" style="padding:10px 14px;margin-bottom:12px;">
-            <input type="text" id="modalOutrosDesc" class="modal-input text" placeholder="Observação curta (opcional)" maxlength="50" />
+            <input type="text" id="modalOutrosDesc" class="modal-input text" placeholder="Observação curta (opcional)" value="${esc(obsInicial)}" maxlength="50" />
           </div>
           <div class="modal-input-wrap">
             <span class="rs">R$</span>
-            <input type="text" id="modalOutrosValor" class="modal-input" inputmode="decimal" placeholder="0,00" />
+            <input type="text" id="modalOutrosValor" class="modal-input" inputmode="decimal" placeholder="0,00" value="${ultimo ? formatInputNumber(ultimo.valor) : ""}" />
           </div>
+          ${ultimo ? `
+          <button type="button" id="btnZerarUltimoOutro" style="width:100%;margin-top:10px;padding:10px;border-radius:10px;background:var(--red-soft);color:var(--red);font-size:12.5px;font-weight:700;">
+            🗑️ Apagar este lançamento
+          </button>` : ""}
         `,
-        confirmLabel: "Adicionar",
+        confirmLabel: ultimo ? "Salvar Alteração" : "Adicionar",
         onConfirm: () => {
           const valor = parseBRLInput(document.getElementById("modalOutrosValor").value);
           if (valor <= 0) {
@@ -3090,23 +3128,31 @@
             return false;
           }
           const obs = document.getElementById("modalOutrosDesc").value.trim();
-          const ent = getEntradasMes(state.currentYear, state.currentMonth);
-          ent.outros = (Number(ent.outros) || 0) + valor;
 
-          const q = getQuinzena(state.currentYear, state.currentMonth, 1);
-          q.gastos.push({
-            id: "ent_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-            tipo: "entrada",
-            valor: valor,
-            cat: origemSel,
-            emoji: emojiSel,
-            desc: obs ? `${origemSel} · ${obs}` : origemSel,
-            ts: Date.now()
-          });
+          if (modoEdicao && ultimo) {
+            const valorAntigo = Number(ultimo.valor) || 0;
+            ent.outros = Math.max(0, (Number(ent.outros) || 0) - valorAntigo + valor);
+            ultimo.valor = valor;
+            ultimo.cat = origemSel;
+            ultimo.emoji = emojiSel;
+            ultimo.desc = obs ? `${origemSel} · ${obs}` : origemSel;
+            showToast(`${emojiSel} ${origemSel} atualizado!`);
+          } else {
+            ent.outros = (Number(ent.outros) || 0) + valor;
+            q.gastos.push({
+              id: "ent_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+              tipo: "entrada",
+              valor: valor,
+              cat: origemSel,
+              emoji: emojiSel,
+              desc: obs ? `${origemSel} · ${obs}` : origemSel,
+              ts: Date.now()
+            });
+            showToast(`${emojiSel} ${origemSel} adicionado: ${formatBRL(valor)}`);
+          }
 
           autoSave();
           renderHome();
-          showToast(`${emojiSel} ${origemSel} adicionado: ${formatBRL(valor)}`);
         }
       });
 
@@ -3120,8 +3166,60 @@
             emojiSel = b.dataset.emo;
           });
         });
-        const inp = document.getElementById("modalOutrosValor");
-        if (inp) inp.focus();
+
+        const btnEditar = document.getElementById("modoOutrosEditar");
+        const btnNovo = document.getElementById("modoOutrosNovo");
+        const btnApagar = document.getElementById("btnZerarUltimoOutro");
+        const confirmBtn = document.getElementById("modalConfirm");
+        const inpVal = document.getElementById("modalOutrosValor");
+        const inpDesc = document.getElementById("modalOutrosDesc");
+
+        if (btnEditar && btnNovo && ultimo) {
+          btnEditar.addEventListener("click", () => {
+            modoEdicao = true;
+            btnEditar.style.background = "#fff";
+            btnEditar.style.color = "var(--navy)";
+            btnEditar.style.boxShadow = "var(--shadow)";
+            btnNovo.style.background = "transparent";
+            btnNovo.style.color = "var(--gray-label)";
+            btnNovo.style.boxShadow = "none";
+            if (confirmBtn) confirmBtn.textContent = "Salvar Alteração";
+            if (btnApagar) btnApagar.classList.remove("hidden");
+            inpVal.value = formatInputNumber(ultimo.valor);
+            inpDesc.value = obsInicial;
+          });
+
+          btnNovo.addEventListener("click", () => {
+            modoEdicao = false;
+            btnNovo.style.background = "#fff";
+            btnNovo.style.color = "var(--navy)";
+            btnNovo.style.boxShadow = "var(--shadow)";
+            btnEditar.style.background = "transparent";
+            btnEditar.style.color = "var(--gray-label)";
+            btnEditar.style.boxShadow = "none";
+            if (confirmBtn) confirmBtn.textContent = "Adicionar";
+            if (btnApagar) btnApagar.classList.add("hidden");
+            inpVal.value = "";
+            inpDesc.value = "";
+            inpVal.focus();
+          });
+        }
+
+        if (btnApagar && ultimo) {
+          btnApagar.addEventListener("click", () => {
+            ent.outros = Math.max(0, (Number(ent.outros) || 0) - (Number(ultimo.valor) || 0));
+            q.gastos = q.gastos.filter((x) => x.id !== ultimo.id);
+            autoSave();
+            renderHome();
+            closeModal();
+            showToast("Lançamento apagado.");
+          });
+        }
+
+        if (inpVal) {
+          inpVal.focus();
+          if (ultimo) inpVal.select();
+        }
       }, 120);
     }
 
