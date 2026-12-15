@@ -13,7 +13,6 @@
   <link rel="manifest" href="/Planer-2026/manifest.json" />
   <link rel="icon" type="image/png" href="/Planer-2026/icon-192.png" />
   <link rel="apple-touch-icon" href="/Planer-2026/icon-192.png" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -3640,9 +3639,10 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        .catch(() => {});
+        navigator.serviceWorker.register('/Planer-2026/sw.js').catch(() => {});
       });
     }
   </script>
 </body>
 </html>
+
