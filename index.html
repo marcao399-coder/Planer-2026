@@ -1290,7 +1290,7 @@
       <h1 class="login-title">Meu Dinheiro</h1>
       <p class="login-sub" id="loginSub">Entre para acessar seu controle financeiro</p>
 
-      <div class="auth-field">
+      <div class="login-field">
         <label for="loginPass">Digite sua senha para entrar</label>
         <input type="password" id="loginPass" autocomplete="current-password" placeholder="Sua senha" />
       </div>
@@ -3485,10 +3485,7 @@
       document.getElementById("loginPass").addEventListener("keydown", (e) => {
         if (e.key === "Enter") doLogin();
       });
-      document.getElementById("loginEmail").addEventListener("keydown", (e) => {
-        if (e.key === "Enter") document.getElementById("loginPass").focus();
-      });
-
+      
       /* --- Olho de privacidade --- */
       document.getElementById("eyeBtn").addEventListener("click", () => {
         state.valuesHidden = !state.valuesHidden;
