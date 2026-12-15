@@ -1419,7 +1419,8 @@
               </span>
               <div>
                 <div>Outros <span style="font-size:11px;background:var(--orange-soft);color:var(--orange);padding:2px 7px;border-radius:6px;margin-left:4px;">+ Lançar</span></div>
-                <small style="display:block;font-size:11px;font-weight:500;color:var(--gray-label);">Férias · 13º Salário · Bônus</small>
+                    <small id="subOutrosHome" style="display:block;font-size:11.5px;font-weight:600;color:var(--gray-label);">Toque para lançar</small>
+
               </div>
             </div>
             <div class="value money money-green maskable" id="valOutrosHome">R$ 0,00</div>
@@ -2220,9 +2221,20 @@
       bindInputEntrada("inpSal5", "sal5");
       bindInputEntrada("inpHoraExtra", "horaExtra");
       const outrosEl = document.getElementById("valOutrosHome");
+      const subOutrosEl = document.getElementById("subOutrosHome");
       if (outrosEl) {
-      const entAtual = getEntradasMes(state.currentYear, state.currentMonth);
-      outrosEl.textContent = formatBRL(entAtual.outros || 0);
+        const entAtual = getEntradasMes(state.currentYear, state.currentMonth);
+        outrosEl.textContent = formatBRL(entAtual.outros || 0);
+        if (subOutrosEl) {
+          const entradasMes = (q.gastos || []).filter((g) => g.tipo === "entrada");
+          if (entradasMes.length > 0) {
+            subOutrosEl.textContent = entradasMes.map((g) => `${g.emoji || "💰"} ${g.desc || g.cat}`).join(" + ");
+            subOutrosEl.style.color = "var(--green)";
+          } else {
+            subOutrosEl.textContent = "Toque para lançar";
+            subOutrosEl.style.color = "var(--gray-label)";
+          }
+        }
       }
 
       document.getElementById("valTotalEntradas").textContent = formatBRL(entrou);
@@ -3405,6 +3417,7 @@
       /* --- Atalhos do topo --- */
       document.getElementById("btnExtra").addEventListener("click", abrirLancarExtra);
       document.getElementById("btnBackup").addEventListener("click", abrirBackupSair);
+      document.getElementById("rowOutrosBtn").addEventListener("click", abrirLancarOutros);
 
       /* --- Nav inferior --- */
       document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => {
