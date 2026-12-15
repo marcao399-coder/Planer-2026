@@ -2225,6 +2225,8 @@
       const subOutrosEl = document.getElementById("subOutrosHome");
       if (outrosEl) {
         const entAtual = getEntradasMes(state.currentYear, state.currentMonth);
+        const entradasMesCheck = (q.gastos || []).filter((g) => g.tipo === "entrada");
+        if (entradasMesCheck.length === 0 && entAtual.outros > 0) entAtual.outros = 0;
         outrosEl.textContent = formatBRL(entAtual.outros || 0);
         if (subOutrosEl && titleOutrosEl) {
           const entradasMes = (q.gastos || []).filter((g) => g.tipo === "entrada");
